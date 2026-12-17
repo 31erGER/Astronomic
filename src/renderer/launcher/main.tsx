@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Constellation } from '../shared/Constellation'
+import { PresetCard } from '../shared/PresetCard'
 import { api, useAppState } from '../shared/api'
 import '../shared/base.css'
 import './launcher.css'
@@ -35,20 +35,16 @@ function Launcher() {
       {count ? (
         <div className="tiles">
           {state.presets.map(({ active: preset }, i) => (
-            <button
+            <PresetCard
               key={i}
               ref={(element) => {
                 tiles.current[i] = element
               }}
-              className="tile"
-              data-preset={i}
-              aria-pressed={i === active}
+              index={i}
+              preset={preset}
+              active={i === active}
               onClick={() => void api.quickSelect(i)}
-            >
-              <span className="number">{i + 1}</span>
-              <Constellation bands={preset.bands} />
-              <span className="name">{preset.name || `Preset ${i + 1}`}</span>
-            </button>
+            />
           ))}
         </div>
       ) : (

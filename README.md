@@ -3,11 +3,11 @@
 Stellt den Equalizer des **Astro MixAmp Pro TR** (USB `9886:0038`, für das A40 TR) unter Windows
 und Linux ein. Ersetzt dafür das Astro Command Center.
 
-- **Equalizer:** vier Presets mit je fünf Bändern. Sterne ziehen, Mausrad ändert die Breite, oder
+- **Equalizer:** vier Presets mit je fünf Bändern. Balken ziehen, Mausrad ändert die Breite, oder
   Werte eintippen. Änderungen sind sofort hörbar.
 - **Schnellumschalter:** `Strg + Alt + P` öffnet ihn aus jedem Programm, `1` bis `4` wechselt das
   Preset. Das Tastenkürzel lässt sich in den Einstellungen ändern.
-- **Tray-Icon:** Nummer und Farbe zeigen das aktive Preset. Linksklick öffnet den Schnellumschalter,
+- **Tray-Icon:** Die Nummer zeigt das aktive Preset. Linksklick öffnet den Schnellumschalter,
   Rechtsklick das Menü.
 - **Presets als Datei** exportieren und importieren.
 

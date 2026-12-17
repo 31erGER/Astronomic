@@ -1,41 +1,28 @@
-@import '@fontsource/alegreya-sans/latin-400.css';
-@import '@fontsource/alegreya-sans/latin-500.css';
-@import '@fontsource/alegreya-sans/latin-700.css';
-@import '@fontsource/alegreya-sans/latin-500-italic.css';
+@import '@fontsource-variable/manrope/wght.css';
 
-/* A star chart: printed night blue, and one spectral colour per preset. */
+/* Warm grey paper, soft cards, an ink-dark rail, and one gradient for whatever is active. */
 :root {
-  --night: #17254a;
-  --field: #1e3060;
-  --field-hover: #274078;
-  --line: #40578f;
-  --dim: #b0bddc;
-  --paper: #f1f3f9;
+  --canvas: #edece8;
+  --card: #f6f5f2;
+  --lift: #ffffff;
+  --ink: #0f1322;
+  --ink-hover: #262c42;
+  --muted: #6c6b67;
+  --bar: #cccbc1;
+  --hairline: #dddcd5;
+  --blush: #f6cdca;
+  --flame: #e65a35;
+  --rose: #e0408c;
+  --gradient: linear-gradient(100deg, var(--flame), var(--rose));
+  --alert: #c4281c;
 
-  --star-1: #9cc8ff;
-  --star-2: #ffe391;
-  --star-3: #ffb067;
-  --star-4: #ff8a86;
-
-  color-scheme: dark;
+  color-scheme: light;
   /* No `font` shorthand: the minifier moves it behind font-variant-numeric and resets that. */
-  font-family: 'Alegreya Sans', 'Segoe UI', 'Noto Sans', sans-serif;
-  font-size: 16px;
-  line-height: 1.35;
+  font-family: 'Manrope Variable', 'Segoe UI', 'Noto Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
   font-variant-numeric: lining-nums tabular-nums;
-}
-
-[data-preset='0'] {
-  --star: var(--star-1);
-}
-[data-preset='1'] {
-  --star: var(--star-2);
-}
-[data-preset='2'] {
-  --star: var(--star-3);
-}
-[data-preset='3'] {
-  --star: var(--star-4);
 }
 
 * {
@@ -50,8 +37,8 @@ body,
 }
 
 body {
-  background: var(--night);
-  color: var(--paper);
+  background: var(--canvas);
+  color: var(--ink);
   overflow: hidden;
   user-select: none;
   cursor: default;
@@ -60,6 +47,7 @@ body {
 button,
 input {
   font: inherit;
+  font-variant-numeric: inherit;
   color: inherit;
 }
 
@@ -70,27 +58,82 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--paper);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 
 .button {
-  padding: 7px 16px 8px;
-  border-radius: 6px;
-  background: var(--field);
-  font-weight: 500;
+  padding: 11px 22px;
+  border-radius: 99px;
+  background: var(--card);
+  font-weight: 600;
   white-space: nowrap;
 }
 .button:hover:not(:disabled) {
-  background: var(--field-hover);
+  background: var(--lift);
 }
 .button:disabled {
   opacity: 0.45;
 }
 .button.primary {
-  background: var(--paper);
-  color: var(--night);
+  background: var(--ink);
+  color: #fff;
 }
 .button.primary:hover:not(:disabled) {
+  background: var(--ink-hover);
+}
+
+.preset {
+  position: relative;
+  min-width: 0;
+  padding: 16px 18px;
+  border-radius: 28px;
+  background: var(--card);
+  text-align: left;
+  display: grid;
+  grid-template: 'number curve' 44px 'name name' 1fr / 44px minmax(0, 1fr);
+  gap: 10px 14px;
+}
+.preset:hover {
+  background: var(--lift);
+}
+.preset .number {
+  grid-area: number;
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+  background: var(--blush);
+  font-size: 22px;
+  font-weight: 800;
+}
+.preset .curve {
+  grid-area: curve;
+  width: 100%;
+  height: 100%;
+  color: var(--bar);
+}
+.preset .name {
+  grid-area: name;
+  align-self: end;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.preset[aria-pressed='true'] {
+  background: var(--gradient);
+  color: #fff;
+}
+.preset[aria-pressed='true'] .number {
   background: #fff;
+  color: var(--ink);
+}
+.preset[aria-pressed='true'] .curve {
+  color: #fff;
+}
+.preset[aria-pressed='true'] .name {
+  font-size: 19px;
 }

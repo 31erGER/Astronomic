@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Connection } from '../../shared/types'
+import { PlugIcon } from './icons'
 
 const UDEV_COMMAND =
   `echo 'SUBSYSTEM=="hidraw", ATTRS{idVendor}=="9886", ATTRS{idProduct}=="0038", TAG+="uaccess"' ` +
@@ -11,6 +12,9 @@ export function NoDevice({ connection }: { connection: Connection }) {
   if (connection.status === 'error') {
     return (
       <section className="no-device">
+        <span className="badge">
+          <PlugIcon />
+        </span>
         <h1>Keine Verbindung zum MixAmp</h1>
         <p>{connection.message}</p>
         <p>
@@ -22,6 +26,9 @@ export function NoDevice({ connection }: { connection: Connection }) {
   }
   return (
     <section className="no-device">
+      <span className="badge">
+        <PlugIcon />
+      </span>
       <h1>Kein MixAmp gefunden</h1>
       <p>
         Verbinde den MixAmp Pro TR per USB mit diesem Rechner und stelle ihn auf PC-Betrieb. Er
@@ -39,6 +46,9 @@ function NoAccess() {
   }
   return (
     <section className="no-device">
+      <span className="badge">
+        <PlugIcon />
+      </span>
       <h1>Linux lässt Astronomic noch nicht an den MixAmp</h1>
       <p>
         Führe diesen Befehl einmal im Terminal aus. Er legt eine udev-Regel an, die angemeldeten
