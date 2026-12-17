@@ -1,0 +1,38 @@
+{
+  "name": "astronomic",
+  "productName": "Astronomic",
+  "version": "0.1.0",
+  "description": "Equalizer für den Astro MixAmp Pro TR einstellen und Presets schnell wechseln",
+  "private": true,
+  "type": "module",
+  "main": "./out/main/index.js",
+  "author": "Julian",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "demo": "electron-vite dev -- --demo",
+    "build": "electron-vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "probe": "node scripts/probe.mjs",
+    "dist:win": "npm run build && electron-builder --win --publish never",
+    "dist:linux": "npm run build && electron-builder --linux --publish never"
+  },
+  "dependencies": {
+    "node-hid": "^3.4.0"
+  },
+  "devDependencies": {
+    "@fontsource/alegreya-sans": "^5.3.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "electron": "^45.8.1",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}
