@@ -1,76 +1,43 @@
 .launcher {
   height: 100%;
-  padding: 14px 14px 10px;
+  padding: 14px 14px 12px;
   display: grid;
-  grid-template-rows: 1fr auto;
-  gap: 8px;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 10px;
 }
 
 .tiles {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+  gap: 10px;
 }
-
-.tile {
-  padding: 8px 12px 10px;
-  border-radius: 8px;
-  background: var(--field);
-  color: var(--star);
-  text-align: left;
-  display: grid;
-  grid-template: 'number figure' 1fr 'name name' auto / auto 1fr;
-  column-gap: 8px;
+.tiles .preset {
+  border-radius: 24px;
+  padding: 14px 16px;
 }
-.tile:hover {
-  background: var(--field-hover);
-}
-.tile[aria-pressed='true'] {
-  background: var(--star);
-  color: var(--night);
-}
-.tile .number {
-  grid-area: number;
-  font-size: 34px;
-  line-height: 1;
-  font-weight: 700;
-}
-.tile .constellation {
-  grid-area: figure;
-  width: 100%;
-  align-self: center;
-}
-.tile .name {
-  grid-area: name;
-  color: var(--paper);
-  font-weight: 500;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.tile[aria-pressed='true'] .name {
-  color: inherit;
+.tiles .preset[aria-pressed='true'] .name {
+  font-size: inherit;
 }
 
 .foot {
   display: flex;
   justify-content: space-between;
-  color: var(--dim);
-  font-size: 15px;
-  padding: 0 2px;
+  color: var(--muted);
+  font-size: 14px;
+  padding: 0 6px;
 }
 .foot button {
-  color: var(--paper);
-  text-decoration: underline;
-  text-decoration-color: var(--line);
-  text-underline-offset: 3px;
+  color: var(--ink);
+  font-weight: 700;
 }
 .foot button:hover {
-  text-decoration-color: currentColor;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .empty {
   align-self: center;
   text-align: center;
-  font-size: 19px;
+  font-size: 20px;
+  font-weight: 700;
 }

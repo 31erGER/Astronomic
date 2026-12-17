@@ -1,16 +1,20 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { hotkeyLabel, toAccelerator } from '../../shared/hotkey'
 import type { AppState, Result } from '../../shared/types'
 import { api } from '../shared/api'
+import { FileIcon, HistoryIcon, KeyboardIcon, PowerIcon } from './icons'
 
-export function Settings({ state, onClose }: { state: AppState; onClose: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null)
+interface Props {
+  state: AppState
+  /** The equalizer then offers to save the imported presets. */
+  onImported: () => void
+}
+
+export function Settings({ state, onImported }: Props) {
   const [recording, setRecording] = useState(false)
   const [error, setError] = useState('')
   const { hotkey, restorePreset } = state.settings
   const connected = state.activePreset !== null
-
-  useEffect(() => dialog.current!.showModal(), [])
 
   const run = async (action: Promise<Result>): Promise<Result> => {
     const result = await action
@@ -20,33 +24,39 @@ export function Settings({ state, onClose }: { state: AppState; onClose: () => v
 
   const importPresets = async (): Promise<void> => {
     const result = await run(api.importPresets())
-    // Back to the editor, which now offers to save the imported presets.
-    if (result.ok && !result.canceled) dialog.current?.close()
+    if (result.ok && !result.canceled) onImported()
   }
 
   return (
-    <dialog ref={dialog} className="settings" onClose={onClose}>
-      <h2>Einstellungen</h2>
+    <main className="page settings">
+      <header>
+        <div className="heading">
+          <h1>Einstellungen</h1>
+          <p role="alert" className="error">
+            {error}
+          </p>
+        </div>
+      </header>
 
-      <div className="setting">
-        <label htmlFor="hotkey">
-          Tastenkürzel für den Schnellumschalter
-          <small>
-            {recording
-              ? 'Drücke die neue Kombination, zum Beispiel Strg + Alt + P.'
-              : hotkey && !state.hotkeyActive
-                ? 'Ist von einem anderen Programm belegt. Klicke, um ein neues festzulegen.'
-                : 'Öffnet den Umschalter aus jedem Programm. Klicke, um es zu ändern.'}
-          </small>
-        </label>
+      <Setting
+        icon={<KeyboardIcon />}
+        title="Tastenkürzel für den Schnellumschalter"
+        hint={
+          recording
+            ? 'Drücke die neue Kombination, zum Beispiel Strg + Alt + P.'
+            : hotkey && !state.hotkeyActive
+              ? 'Ist von einem anderen Programm belegt. Klicke, um ein neues festzulegen.'
+              : 'Öffnet den Umschalter aus jedem Programm. Klicke, um es zu ändern.'
+        }
+      >
         {hotkey && !recording && (
           <button className="button" onClick={() => void run(api.setHotkey(null))}>
             Entfernen
           </button>
         )}
         <button
-          id="hotkey"
-          className="button"
+          className="button primary"
+          aria-label="Tastenkürzel ändern"
           aria-pressed={recording}
           onClick={() => setRecording(true)}
           onBlur={() => setRecording(false)}
@@ -62,42 +72,42 @@ export function Settings({ state, onClose }: { state: AppState; onClose: () => v
         >
           {recording ? 'Warte auf Tasten …' : hotkey ? hotkeyLabel(hotkey) : 'Festlegen'}
         </button>
-      </div>
+      </Setting>
 
-      <label className="setting">
-        <span>
-          Letztes Preset wiederherstellen
-          <small>Der MixAmp selbst startet nach dem Einstecken immer mit Preset 1.</small>
-        </span>
-        <input
-          type="checkbox"
+      <Setting
+        icon={<HistoryIcon />}
+        title="Letztes Preset wiederherstellen"
+        hint="Der MixAmp selbst startet nach dem Einstecken immer mit Preset 1."
+      >
+        <Switch
+          label="Letztes Preset wiederherstellen"
           checked={restorePreset}
-          onChange={(event) => void run(api.setRestorePreset(event.target.checked))}
+          onChange={(checked) => void run(api.setRestorePreset(checked))}
         />
-      </label>
+      </Setting>
 
-      <label className="setting">
-        <span>
-          Beim Anmelden starten
-          <small>
-            {state.canOpenAtLogin
-              ? 'Astronomic wartet dann im Tray, ohne ein Fenster zu öffnen.'
-              : 'Geht nur in der installierten App.'}
-          </small>
-        </span>
-        <input
-          type="checkbox"
+      <Setting
+        icon={<PowerIcon />}
+        title="Beim Anmelden starten"
+        hint={
+          state.canOpenAtLogin
+            ? 'Astronomic wartet dann im Tray, ohne ein Fenster zu öffnen.'
+            : 'Geht nur in der installierten App.'
+        }
+      >
+        <Switch
+          label="Beim Anmelden starten"
           checked={state.openAtLogin}
           disabled={!state.canOpenAtLogin}
-          onChange={(event) => void run(api.setOpenAtLogin(event.target.checked))}
+          onChange={(checked) => void run(api.setOpenAtLogin(checked))}
         />
-      </label>
+      </Setting>
 
-      <div className="setting">
-        <span>
-          Presets als Datei
-          <small>Alle vier auf einmal, als Sicherung oder für einen anderen Rechner.</small>
-        </span>
+      <Setting
+        icon={<FileIcon />}
+        title="Presets als Datei"
+        hint="Alle vier auf einmal, als Sicherung oder für einen anderen Rechner."
+      >
         <button className="button" disabled={!connected} onClick={() => void importPresets()}>
           Importieren
         </button>
@@ -108,14 +118,48 @@ export function Settings({ state, onClose }: { state: AppState; onClose: () => v
         >
           Exportieren
         </button>
-      </div>
+      </Setting>
+    </main>
+  )
+}
 
-      <div className="actions">
-        <p role="alert">{error}</p>
-        <button className="button primary" onClick={() => dialog.current!.close()}>
-          Fertig
-        </button>
+interface SettingProps {
+  icon: ReactNode
+  title: string
+  hint: string
+  children: ReactNode
+}
+
+function Setting({ icon, title, hint, children }: SettingProps) {
+  return (
+    <section className="setting">
+      <span className="badge">{icon}</span>
+      <div>
+        <h2>{title}</h2>
+        <p>{hint}</p>
       </div>
-    </dialog>
+      {children}
+    </section>
+  )
+}
+
+interface SwitchProps {
+  label: string
+  checked: boolean
+  disabled?: boolean
+  onChange: (checked: boolean) => void
+}
+
+function Switch({ label, checked, disabled, onChange }: SwitchProps) {
+  return (
+    <input
+      type="checkbox"
+      role="switch"
+      className="switch"
+      aria-label={label}
+      checked={checked}
+      disabled={disabled}
+      onChange={(event) => onChange(event.target.checked)}
+    />
   )
 }

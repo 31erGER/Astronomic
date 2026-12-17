@@ -42,13 +42,13 @@ function NumberField({ label, value, format, step, onChange }: FieldProps) {
   )
 }
 
-interface RowProps extends Pick<FieldProps, 'format' | 'step'> {
+interface ColumnProps extends Pick<FieldProps, 'format' | 'step'> {
   title: string
   unit?: string
   property: keyof Band
 }
 
-const ROWS: RowProps[] = [
+const COLUMNS: ColumnProps[] = [
   {
     title: 'Pegel',
     unit: 'dB',
@@ -75,31 +75,36 @@ const ROWS: RowProps[] = [
 
 interface Props {
   bands: readonly Band[]
+  selected: number
+  onSelect: (index: number) => void
   onChange: (index: number, band: Band) => void
 }
 
-export function BandTable({ bands, onChange }: Props) {
+export function BandTable({ bands, selected, onSelect, onChange }: Props) {
   return (
     <table className="bands">
       <thead>
         <tr>
-          <td />
-          {BAND_NAMES.map((name) => (
-            <th key={name} scope="col">
-              {name}
+          <th scope="col">Band</th>
+          {COLUMNS.map(({ title, unit, property }) => (
+            <th key={property} scope="col">
+              {title}
+              {unit && <span> {unit}</span>}
             </th>
           ))}
         </tr>
       </thead>
       <tbody>
-        {ROWS.map(({ title, unit, property, format, step }) => (
-          <tr key={property}>
-            <th scope="row">
-              {title}
-              {unit && <span> in {unit}</span>}
-            </th>
-            {bands.map((band, i) => (
-              <td key={i}>
+        {bands.map((band, i) => (
+          <tr
+            key={i}
+            data-selected={i === selected}
+            onPointerEnter={() => onSelect(i)}
+            onFocus={() => onSelect(i)}
+          >
+            <th scope="row">{BAND_NAMES[i]}</th>
+            {COLUMNS.map(({ title, property, format, step }) => (
+              <td key={property}>
                 {property === 'width' && isShelf(i) ? null : (
                   <NumberField
                     label={`${title} ${BAND_NAMES[i]}`}

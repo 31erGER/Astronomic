@@ -1,8 +1,9 @@
 import { join } from 'node:path'
 import { BrowserWindow, app, screen, type Rectangle } from 'electron'
 
-const BACKGROUND = '#17254a'
-const LAUNCHER_SIZE = { width: 620, height: 176 }
+const BACKGROUND = '#edece8'
+const INK = '#0f1322'
+const LAUNCHER_SIZE = { width: 700, height: 188 }
 const MARGIN = 12
 /** Some Wayland compositors take the focus away once more right after a window opens. */
 const FOCUS_GRACE_MS = process.platform === 'linux' ? 400 : 0
@@ -50,10 +51,15 @@ export class EditorWindow {
     }
     this.window = createWindow('editor', {
       title: 'Astronomic',
-      width: 980,
-      height: 720,
-      minWidth: 760,
-      minHeight: 600
+      width: 1120,
+      height: 760,
+      minWidth: 940,
+      minHeight: 640,
+      // Lets the dark rail run up to the top edge. Linux keeps the frame of its desktop.
+      ...(process.platform === 'win32' && {
+        titleBarStyle: 'hidden',
+        titleBarOverlay: { color: BACKGROUND, symbolColor: INK, height: 36 }
+      })
     })
     this.window.once('ready-to-show', () => this.window?.show())
     this.window.once('closed', () => {

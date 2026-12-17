@@ -6,25 +6,25 @@ import { formatFreq, formatGain } from './format'
 const X_MIN = 50
 const X_MAX = 20_000
 const Y_MAX = 12
-const FRAME = 7
-const MARGIN = { top: 62, right: 20, bottom: 38, left: 48 }
+const MARGIN = { top: 12, right: 14, bottom: 32, left: 40 }
+const BAR = 24
+const STAR = star(7.5)
 
-const FREQ_LINES = [
-  50, 60, 70, 80, 90, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 2000, 3000, 4000, 5000,
-  6000, 7000, 8000, 9000, 10_000, 20_000
-]
-const FREQ_LABELS = [50, 100, 200, 500, 1000, 2000, 5000, 10_000, 20_000]
+const FREQ_LABELS = [100, 200, 500, 1000, 2000, 5000, 10_000]
+const FREQ_LABELS_NARROW = [100, 1000, 10_000]
 const GAIN_LINES = [-12, -7, 0, 7, 12]
 
 interface Props {
   bands: readonly Band[]
+  selected: number
+  onSelect: (index: number) => void
   onChange: (index: number, band: Band) => void
 }
 
-export function EqChart({ bands, onChange }: Props) {
+export function EqChart({ bands, selected, onSelect, onChange }: Props) {
   const svg = useRef<SVGSVGElement>(null)
   const [size, setSize] = useState({ width: 0, height: 0 })
-  const [focus, setFocus] = useState<number | null>(null)
+  const [touched, setTouched] = useState(false)
   const drag = useRef<{ index: number; dx: number; dy: number } | null>(null)
 
   useLayoutEffect(() => {
@@ -49,10 +49,15 @@ export function EqChart({ bands, onChange }: Props) {
   const right = MARGIN.left + plot.width
   const bottom = MARGIN.top + plot.height
 
-  const curve: string[] = []
-  for (let px = MARGIN.left; px <= right; px += 3) {
-    curve.push(`${px.toFixed(1)},${y(responseAt(bands, freqAt(px))).toFixed(1)}`)
+  const curveOf = (shown: readonly Band[]): string => {
+    const points: string[] = []
+    for (let px = MARGIN.left; px <= right; px += 3) {
+      points.push(`${px.toFixed(1)},${y(responseAt(shown, freqAt(px))).toFixed(1)}`)
+    }
+    return points.join(' ')
   }
+  // What the selected band adds on its own. Muting the others keeps its place as a shelf or peak.
+  const share = curveOf(bands.map((band, i) => (i === selected ? band : { ...band, gain: 0 })))
 
   const change = (index: number, part: Partial<Band>): void => {
     const before = bands[index]!
@@ -98,7 +103,13 @@ export function EqChart({ bands, onChange }: Props) {
   }
 
   const labels = placeLabels(
-    bands.map((band) => ({ x: x(band.freq), y: y(band.gain), up: band.gain >= 0 }))
+    bands.map((band, i) => ({
+      x: x(band.freq),
+      y: y(band.gain),
+      up: band.gain >= 0,
+      half: BAND_NAMES[i]!.length * 3.9
+    })),
+    (px) => y(responseAt(bands, freqAt(px)))
   )
 
   return (
@@ -106,11 +117,12 @@ export function EqChart({ bands, onChange }: Props) {
       <clipPath id="plot">
         <rect x={MARGIN.left} y={MARGIN.top} width={plot.width} height={plot.height} />
       </clipPath>
+      <linearGradient id="lit" x2="0" y2="1">
+        <stop stopColor="var(--flame)" />
+        <stop offset="1" stopColor="var(--rose)" />
+      </linearGradient>
 
       <g className="grid">
-        {FREQ_LINES.slice(1, -1).map((freq) => (
-          <line key={freq} x1={x(freq)} x2={x(freq)} y1={MARGIN.top} y2={bottom} />
-        ))}
         {GAIN_LINES.map((gain) => (
           <line
             key={gain}
@@ -123,95 +135,117 @@ export function EqChart({ bands, onChange }: Props) {
         ))}
       </g>
 
-      {/* The ladder border of a printed star chart, here marking the logarithmic scale. */}
-      <g className="ladder">
-        <rect x={MARGIN.left} y={bottom} width={plot.width} height={FRAME} />
-        {FREQ_LINES.slice(0, -1).map((freq, i) =>
-          i % 2 ? null : (
-            <rect
-              key={freq}
-              className="rung"
-              x={x(freq)}
-              y={bottom}
-              width={x(FREQ_LINES[i + 1]!) - x(freq)}
-              height={FRAME}
-            />
-          )
-        )}
-      </g>
-
       <g className="scale">
-        {FREQ_LABELS.map((freq, i) => (
-          <text
-            key={freq}
-            x={x(freq)}
-            y={bottom + FRAME + 19}
-            textAnchor={i === 0 ? 'start' : i === FREQ_LABELS.length - 1 ? 'end' : 'middle'}
-          >
+        {(plot.width < 440 ? FREQ_LABELS_NARROW : FREQ_LABELS).map((freq) => (
+          <text key={freq} x={x(freq)} y={bottom + 24} textAnchor="middle">
             {formatFreq(freq)}
           </text>
         ))}
         {GAIN_LINES.map((gain) => (
-          <text key={gain} x={MARGIN.left - 10} y={y(gain) + 5} textAnchor="end">
+          <text key={gain} x={MARGIN.left - 12} y={y(gain) + 4} textAnchor="end">
             {formatGain(gain)}
           </text>
         ))}
       </g>
 
-      <g clipPath="url(#plot)">
-        <polygon
-          className="area"
-          points={`${MARGIN.left},${y(0)} ${curve.join(' ')} ${right},${y(0)}`}
-        />
-        <polyline className="curve" points={curve.join(' ')} />
-        {focus !== null && !isShelf(focus) && <WidthMark band={bands[focus]!} x={x} y={y} />}
+      <polygon
+        className="share"
+        clipPath="url(#plot)"
+        points={`${MARGIN.left},${y(0)} ${share} ${right},${y(0)}`}
+      />
+
+      {bands.map((band, i) => {
+        const tip = y(band.gain)
+        return (
+          <g
+            key={i}
+            className="band"
+            role="slider"
+            tabIndex={0}
+            aria-label={BAND_NAMES[i]}
+            aria-valuenow={band.gain}
+            aria-valuetext={`${formatGain(band.gain)} dB bei ${band.freq} Hz`}
+            data-selected={i === selected}
+            transform={`translate(${x(band.freq)} 0)`}
+            onPointerDown={onPointerDown(i)}
+            onPointerMove={onPointerMove}
+            onPointerUp={endDrag}
+            onPointerCancel={endDrag}
+            onPointerEnter={() => {
+              if (!drag.current) onSelect(i)
+              setTouched(true)
+            }}
+            onPointerLeave={() => setTouched(false)}
+            onFocus={() => onSelect(i)}
+            onKeyDown={onKeyDown(i)}
+            onWheel={(event) => change(i, { width: band.width - Math.sign(event.deltaY) * 0.1 })}
+          >
+            <circle className="hit" cy={tip} r="22" />
+            <rect
+              className="bar"
+              x={-BAR / 2}
+              y={Math.min(tip, y(0)) - BAR / 2}
+              width={BAR}
+              height={Math.abs(tip - y(0)) + BAR}
+              rx={BAR / 2}
+            />
+          </g>
+        )
+      })}
+
+      <g className="over" clipPath="url(#plot)">
+        <polyline className="curve" points={curveOf(bands)} />
+        {touched && !isShelf(selected) && <WidthMark band={bands[selected]!} x={x} y={y} />}
       </g>
 
-      {bands.map((band, i) => (
-        <g
-          key={i}
-          className="star"
-          role="slider"
-          tabIndex={0}
-          aria-label={BAND_NAMES[i]}
-          aria-valuenow={band.gain}
-          aria-valuetext={`${formatGain(band.gain)} dB bei ${band.freq} Hz`}
-          transform={`translate(${x(band.freq)} ${y(band.gain)})`}
-          onPointerDown={onPointerDown(i)}
-          onPointerMove={onPointerMove}
-          onPointerUp={endDrag}
-          onPointerCancel={endDrag}
-          onPointerEnter={() => setFocus(i)}
-          onPointerLeave={() => setFocus(null)}
-          onFocus={() => setFocus(i)}
-          onBlur={() => setFocus(null)}
-          onKeyDown={onKeyDown(i)}
-          onWheel={(event) => change(i, { width: band.width - Math.sign(event.deltaY) * 0.1 })}
-        >
-          <circle className="hit" r="20" />
-          <circle className="body" r={7 + Math.abs(band.gain) * 0.5} />
-          <text y={labels[i] ? -18 : 30} textAnchor="middle">
-            {BAND_NAMES[i]}
-          </text>
-        </g>
-      ))}
+      <g className="over">
+        {bands.map((band, i) => (
+          <g key={i} transform={`translate(${x(band.freq)} ${y(band.gain)})`}>
+            {i === selected ? <path className="tip" d={STAR} /> : <circle className="tip" r="4" />}
+            <text y={labels[i]} textAnchor="middle">
+              {BAND_NAMES[i]}
+            </text>
+          </g>
+        ))}
+      </g>
     </svg>
   )
 }
 
+/** Outline of a five-pointed star around the origin. */
+function star(radius: number): string {
+  const points = Array.from({ length: 10 }, (_, i) => {
+    const r = i % 2 ? radius * 0.45 : radius
+    const angle = (i * Math.PI) / 5
+    return `${(r * Math.sin(angle)).toFixed(2)},${(-r * Math.cos(angle)).toFixed(2)}`
+  })
+  return `M${points.join('L')}Z`
+}
+
+interface Tip {
+  x: number
+  y: number
+  up: boolean
+  /** Half the width of the name. */
+  half: number
+}
+
 /**
- * Decides for each star whether its name goes above (true) or below. Names point away from
- * the zero line, unless that would put them on top of one already placed.
+ * Finds the baseline for each band's name, relative to its tip. Names point away from the
+ * zero line and move further out until they touch neither another name nor the curve.
  */
-function placeLabels(stars: ReadonlyArray<{ x: number; y: number; up: boolean }>): boolean[] {
-  const placed: Array<{ x: number; y: number }> = []
-  return stars.map((star) => {
-    const spot = (up: boolean) => ({ x: star.x, y: star.y + (up ? -22 : 26) })
-    const isFree = (up: boolean): boolean =>
-      placed.every((p) => Math.abs(p.x - star.x) > 84 || Math.abs(p.y - spot(up).y) > 18)
-    const up = isFree(star.up) || !isFree(!star.up) ? star.up : !star.up
-    placed.push(spot(up))
-    return up
+function placeLabels(tips: readonly Tip[], curveAt: (px: number) => number): number[] {
+  const placed: Array<{ x: number; y: number; half: number }> = []
+  return tips.map(({ x, y, up, half }) => {
+    const isFree = (spot: number): boolean =>
+      placed.every((p) => Math.abs(p.x - x) > p.half + half + 6 || Math.abs(p.y - y - spot) >= 18)
+    const crossesCurve = (spot: number): boolean =>
+      [-1, -0.5, 0, 0.5, 1].some((part) => Math.abs(curveAt(x + part * half) - (y + spot - 5)) < 11)
+    const spots = up ? [-20, -38, -56] : [31, 49, 67]
+    const free = spots.filter(isFree)
+    const spot = free.find((s) => !crossesCurve(s)) ?? free[0] ?? spots[0]!
+    placed.push({ x, y: y + spot, half })
+    return spot
   })
 }
 

@@ -10,7 +10,7 @@ export interface TrayActions {
   setOpenAtLogin: (enabled: boolean) => void
 }
 
-/** The number and colour of the icon show the active preset at a glance. */
+/** The number on the icon shows the active preset at a glance. */
 function icon(preset: number | null): NativeImage {
   const name = preset === null ? 'off' : String(preset + 1)
   const suffix = process.platform === 'linux' ? '-linux' : ''
