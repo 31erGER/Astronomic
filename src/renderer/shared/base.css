@@ -1,0 +1,96 @@
+@import '@fontsource/alegreya-sans/latin-400.css';
+@import '@fontsource/alegreya-sans/latin-500.css';
+@import '@fontsource/alegreya-sans/latin-700.css';
+@import '@fontsource/alegreya-sans/latin-500-italic.css';
+
+/* A star chart: printed night blue, and one spectral colour per preset. */
+:root {
+  --night: #17254a;
+  --field: #1e3060;
+  --field-hover: #274078;
+  --line: #40578f;
+  --dim: #b0bddc;
+  --paper: #f1f3f9;
+
+  --star-1: #9cc8ff;
+  --star-2: #ffe391;
+  --star-3: #ffb067;
+  --star-4: #ff8a86;
+
+  color-scheme: dark;
+  /* No `font` shorthand: the minifier moves it behind font-variant-numeric and resets that. */
+  font-family: 'Alegreya Sans', 'Segoe UI', 'Noto Sans', sans-serif;
+  font-size: 16px;
+  line-height: 1.35;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+[data-preset='0'] {
+  --star: var(--star-1);
+}
+[data-preset='1'] {
+  --star: var(--star-2);
+}
+[data-preset='2'] {
+  --star: var(--star-3);
+}
+[data-preset='3'] {
+  --star: var(--star-4);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: var(--night);
+  color: var(--paper);
+  overflow: hidden;
+  user-select: none;
+  cursor: default;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  border: 0;
+  background: none;
+  padding: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: 2px;
+}
+
+.button {
+  padding: 7px 16px 8px;
+  border-radius: 6px;
+  background: var(--field);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.button:hover:not(:disabled) {
+  background: var(--field-hover);
+}
+.button:disabled {
+  opacity: 0.45;
+}
+.button.primary {
+  background: var(--paper);
+  color: var(--night);
+}
+.button.primary:hover:not(:disabled) {
+  background: #fff;
+}
