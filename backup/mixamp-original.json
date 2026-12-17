@@ -1,0 +1,126 @@
+{
+  "format": "astronomic-presets",
+  "version": 1,
+  "presets": [
+    {
+      "name": "Mein Neutrales Preset+++++",
+      "bands": [
+        {
+          "gain": 3,
+          "freq": 95,
+          "width": 0
+        },
+        {
+          "gain": 1,
+          "freq": 271,
+          "width": 2
+        },
+        {
+          "gain": 1,
+          "freq": 783,
+          "width": 2
+        },
+        {
+          "gain": 2,
+          "freq": 2203,
+          "width": 2
+        },
+        {
+          "gain": 6,
+          "freq": 6339,
+          "width": 0
+        }
+      ]
+    },
+    {
+      "name": "ASTRO+++",
+      "bands": [
+        {
+          "gain": 5,
+          "freq": 95,
+          "width": 0
+        },
+        {
+          "gain": -2,
+          "freq": 406,
+          "width": 2
+        },
+        {
+          "gain": -1,
+          "freq": 783,
+          "width": 1.993896484375
+        },
+        {
+          "gain": 4,
+          "freq": 3901,
+          "width": 1.5
+        },
+        {
+          "gain": 4,
+          "freq": 6339,
+          "width": 0
+        }
+      ]
+    },
+    {
+      "name": "BALANCED",
+      "bands": [
+        {
+          "gain": 2,
+          "freq": 95,
+          "width": 0
+        },
+        {
+          "gain": -3,
+          "freq": 298,
+          "width": 2
+        },
+        {
+          "gain": 4,
+          "freq": 1000,
+          "width": 2
+        },
+        {
+          "gain": 3,
+          "freq": 2600,
+          "width": 2
+        },
+        {
+          "gain": 5,
+          "freq": 6498,
+          "width": 0
+        }
+      ]
+    },
+    {
+      "name": "TOURNAMENT+",
+      "bands": [
+        {
+          "gain": -3,
+          "freq": 90,
+          "width": 0
+        },
+        {
+          "gain": -5,
+          "freq": 406,
+          "width": 2.00390625
+        },
+        {
+          "gain": -2,
+          "freq": 783,
+          "width": 1.993896484375
+        },
+        {
+          "gain": -1,
+          "freq": 4001,
+          "width": 2
+        },
+        {
+          "gain": 7,
+          "freq": 7001,
+          "width": 0
+        }
+      ]
+    }
+  ]
+}

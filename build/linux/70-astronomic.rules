@@ -1,0 +1,3 @@
+# Astro MixAmp Pro TR: lets the logged-in user open the control interface without root.
+# The number has to be below 73, where systemd applies the "uaccess" tag.
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="9886", ATTRS{idProduct}=="0038", TAG+="uaccess"

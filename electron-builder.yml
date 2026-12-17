@@ -1,0 +1,50 @@
+appId: app.astronomic
+productName: Astronomic
+directories:
+  output: release
+files:
+  - out
+  - resources
+  - package.json
+  # Only the prebuilt library of the target system is needed.
+  - '!node_modules/node-hid/{hidapi,src,binding.gyp}'
+  - '!node_modules/node-hid/prebuilds/*'
+  - 'node_modules/node-hid/prebuilds/HID*-${platform}-${arch}/**'
+  - '!node_modules/{node-addon-api,@fontsource}/**'
+# node-hid ships prebuilt N-API libraries that work in any Electron version.
+npmRebuild: false
+electronLanguages: [de, en-US]
+artifactName: ${productName}-${version}-${os}-${arch}.${ext}
+
+win:
+  icon: resources/icon.png
+  target: nsis
+nsis:
+  include: build/installer.nsh
+
+linux:
+  icon: resources/icon.png
+  category: AudioVideo
+  synopsis: Equalizer für den Astro MixAmp Pro TR
+  maintainer: Astronomic
+  target: [AppImage, deb]
+  desktop:
+    entry:
+      Name: Astronomic
+      Comment: Equalizer für den Astro MixAmp Pro TR
+  executableName: astronomic
+deb:
+  # The defaults of electron-builder, plus sound for Electron and libusb for node-hid.
+  depends:
+    - libgtk-3-0
+    - libnotify4
+    - libnss3
+    - libxss1
+    - libxtst6
+    - xdg-utils
+    - libatspi2.0-0
+    - libuuid1
+    - libsecret-1-0
+    - libasound2t64 | libasound2
+    - libusb-1.0-0
+  fpm: ['build/linux/70-astronomic.rules=/usr/lib/udev/rules.d/70-astronomic.rules']
